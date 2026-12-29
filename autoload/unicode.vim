@@ -244,18 +244,24 @@ fu! unicode#CompleteUnicode() abort "{{{2
     while start > 0 && line[start - 1] !~ '\s'
         let start -= 1
     endwhile
-    if line[start] =~# 'U' && line[start+1] == '+' && col('.')-1 >=start+2
+    let base = strpart(line, start, col('.') - 1 - start)
+    if base =~# '^U+\x*$'
         let type.numeric=1
-    elseif line[start] =~# '&'
+    elseif base[0] ==# '&'
         let type.entity=1
     endif
-    let base = substitute(line[start : (col('.')-1)], '\s\+$', '', '')
     if empty(base)
         let complete_list = s:UniDict
         echom '(Checking all Unicode Names... this might be slow)'
     else
         if empty(type)
             " name based completion, prefer a match at the start of line
+            try
+                call match('', base)
+            catch
+                " not a valid regular expression, take it literally
+                let base = '\V' . escape(base, '\')
+            endtry
             let complete_list1 = filter(copy(s:UniDict), 'v:val =~? "^".base')
             let complete_list2 = filter(copy(s:UniDict), 'v:val =~? ''\<''.base')
             let complete_list3 = filter(copy(s:UniDict), 'v:val =~? ''\k\@<=''.base')
@@ -265,9 +271,10 @@ fu! unicode#CompleteUnicode() abort "{{{2
                 \ 'printf("%04X", v:key) =~? "^0*".base[2:]')
         elseif get(type, 'entity', 0)
             " html entity list
-            let html_list = filter(copy(s:html), 'match(v:val, base) > -1')
+            let pat = '\V' . escape(base, '\')
+            let html_list = filter(copy(s:html), 'match(v:val, pat) > -1')
             for key in keys(html_list)
-                let complete_list[key] = s:UniDict[key]
+                let complete_list[key] = <sid>GetUnicodeName(key)
             endfor
         endif
         echom printf('(Checking Unicode Names for "%s"... this might be slow)', base)
@@ -289,7 +296,7 @@ fu! unicode#CompleteHTMLEntity() abort "{{{2
     while start > 0 && line[start - 1] !~ '\s'
         let start -= 1
     endwhile
-    let base = substitute(line[start : (col('.')-1)], '\s\+$', '', '')
+    let base = '\V' . escape(strpart(line, start, col('.') - 1 - start), '\')
     "let html_entities = map(copy(s:html), 'join(v:val, ''\|'')')
     let complete_list = filter(copy(s:html), 'match(v:val, base) > -1')
     let compl = <sid>AddHTMLCompleteEntries(complete_list, base)
