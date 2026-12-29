@@ -24,12 +24,14 @@ fu! <sid>ToggleUnicodeCompletion() "{{{2
     echo "Unicode Completion Names " .(g:Unicode_CompleteName?'ON':'OFF')
 endfu
 fu! <sid>UNCompleteList(A,C,P) "{{{2
-    if len(split(a:C)) < 2
-        return split("abcdefghijklmnopqrstuvwxyz0123456789\\+*", '\zs')
+    " number of arguments before the one to complete
+    let nr = len(split(strpart(a:C, 0, a:P), '\s\+', 1)) - 2
+    if nr < 1
+        let list = split("abcdefghijklmnopqrstuvwxyz0123456789/+*", '\zs')
     else
-        return filter(['digraph','regex','name','html','value'],
-            \  'v:val=~#a:A')
+        let list = ['digraph','regex','name','html','value']
     endif
+    return filter(list, 'stridx(v:val, a:A) == 0')
 endfu
 " Public Interface: {{{1
 com! -nargs=* -complete=customlist,<sid>UNCompleteList      UnicodeName	    call unicode#GetUniChar(<f-args>)

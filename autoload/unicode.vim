@@ -369,6 +369,8 @@ fu! unicode#GetUniChar(...) abort "{{{2
                 call add(msg,
                     \ printf("Can't determine char under cursor,".
                     \ "%s not found", s:data_file))
+                " try again next time
+                unlet s:UniDict
                 return
             endif
         endif
@@ -423,14 +425,14 @@ fu! unicode#GetUniChar(...) abort "{{{2
                         call add(typelist, dec)
                     elseif type==?'d'
                         " remove () around the digraphs
-                        call add(typelist, substitute(dig, '[()]', '', 'g'))
+                        call add(typelist, substitute(dig, '^(\|)\s*$', '', 'g'))
                     elseif type==?'r'
                         " there is a trailing blank in pat
                         call add(typelist, matchstr(pat[1:], '\S\+'))
                     elseif type==?'h'
-                        call add(typelist, html)
+                        call add(typelist, substitute(html, '\s\+$', '', ''))
                     else
-                        call add(typelist, name)
+                        call add(typelist, substitute(name, '\s\+$', '', ''))
                     endif
                 endif
             endfor
