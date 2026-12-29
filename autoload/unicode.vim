@@ -1215,12 +1215,6 @@ fu! <sid>AirlineStatusline() abort "{{{2
         AirlineRefresh
     endif
 endfunction
-fu! <sid>translate(lists) abort "{{{2
-    for list in a:lists
-        let list[0] = eval('"\U' . printf('%x', list[0]) . '"')
-    endfor
-    return a:lists
-endfu
 fu! <sid>inject_unicode_characters(lines) abort "{{{2
     let chars = ''
     try
@@ -1242,14 +1236,11 @@ fu! <sid>inject_unicode_characters(lines) abort "{{{2
     endtry
 endfu
 fu! <sid>set_fuzzy_source() abort "{{{2
-    if !filereadable(s:data_cache_file) | exe 'UnicodeCache' | endif
-    if !filereadable(s:data_cache_file)
-        let s:fuzzy_source = []
-        return s:WarningMsg('Failed to create the cache file')
+    if !exists("s:UniDict")
+        let s:UniDict=<sid>UnicodeDict()
     endif
-    exe 'source ' . s:data_cache_file
-    let s:fuzzy_source = s:translate(items(deepcopy(g:unicode#unicode#data)))
-    call map(s:fuzzy_source, '"\x1b[38;5;" . s:fuzzy_color . "m" . v:val[0] . "\x1b[0m\t" . v:val[1]')
+    let s:fuzzy_source = map(items(s:UniDict),
+        \ '"\x1b[38;5;" . s:fuzzy_color . "m" . nr2char(v:val[0]) . "\x1b[0m\t" . v:val[1]')
 endfu
 " Modeline "{{{1
 " vim: ts=4 sts=4 fdm=marker com+=l\:\" fdl=0 et
