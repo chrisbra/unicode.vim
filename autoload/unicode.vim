@@ -584,9 +584,10 @@ fu! unicode#GetDigraph(type, ...) abort "{{{2
 endfu
 fu! unicode#PrintUnicodeTable(force) abort "{{{2
     let buffer_name = 'UnicodeTable.txt'
-    if s:use_cache && filereadable(s:table_cache_file) && !a:force
+    if s:use_cache && filereadable(s:table_cache_file) && !a:force &&
+        \ getftime(s:table_cache_file) >= getftime(s:data_file)
         call <sid>FindWindow(buffer_name)
-        exe 'noa nos :e' s:table_cache_file
+        exe 'noa nos :e' fnameescape(s:table_cache_file)
         call <sid>Unitable_Afterload()
         return
     endif
@@ -683,13 +684,15 @@ fu! <sid>Unitable_Afterload() abort "{{{2
 endfu
 fu! <sid>FindWindow(name) abort "{{{2
     " Find Window or create a new window
-    let winname = a:name
-    let win = bufwinnr('^'.winname.'$')
-    if win != -1
-        exe 'noa nos ' .win. 'wincmd w'
-    else
-        exe  'noa nos sp' winname
-    endif
+    " The table might have been loaded from the cache directory, so only compare
+    " the tail of the buffer name
+    for win in range(1, winnr('$'))
+        if fnamemodify(bufname(winbufnr(win)), ':t') ==# a:name
+            exe 'noa nos ' .win. 'wincmd w'
+            return
+        endif
+    endfor
+    exe  'noa nos sp' a:name
 endfu
 fu! <sid>AddCompleteEntries(dict) abort "{{{2
     " Set Matches for Insert Mode completion of Unicode Characters
