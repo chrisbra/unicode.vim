@@ -264,7 +264,9 @@ then it is looked up as a letter {charname} inside a script
 in that order. If {charname} does not contain any uppercase letters,
 then the CAPITAL variant is ignored, otherwise the SMALL variant is
 ignored. The first character found which corresponds to one of these
-names is assigned to the digraph. For example
+names is assigned to the digraph. If {pattern} matches the start of several
+names, the character with exactly that name is used. If there is no such
+character, an error is given. For example
 
 >
     Short                   Full
@@ -276,7 +278,7 @@ names is assigned to the digraph. For example
     Greek: final Sigma      {Error, there is no capital final sigma!}
     ֑Hebrew: shin            HEBREW LETTER SHIN
     ֑Hebrew: sheva           {Error, not a letter but a mark!}
-                            ("hebr.*sheva" will work, however!)
+                            ("hebrew point sheva" will work, however!)
 
 Unlike in Perl both {scriptname} and {charname} can be patterns:
 "imp.*ar.*:al.*" will match IMPERIAL ARAMAIC LETTER ALEPH!

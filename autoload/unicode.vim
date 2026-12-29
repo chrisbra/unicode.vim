@@ -618,19 +618,14 @@ fu! unicode#MkDigraphNew(arg) abort "{{{2
         return
     endif
     let [ chars, charname ] = args[1:2]
-    if charname =~ '^[[:xdigit:]]\+$' && charname+0 < 0xF0000 && charname !~ '^0$'
-        " only allow up to private use area
-        let value = '0x'. charname
+    let value = charname =~ '^[[:xdigit:]]\+$' ? str2nr(charname, 16) : 0
+    if value > 0 && value <= 0x10FFFF
         exe printf(":dig %s %d", chars, value)
-        let unichars = unicode#FindUnicodeBy(value)
-        if len(unichars) == 1
-            let u = unichars[0]
-            echo printf('Digraph %s == %s U+%04X %s', chars, u['glyph'], u['dec'], u['name'])
-            " unlet s:digdict, so next time :UnicodeName is called, the
-            " digraph will be found
-            unlet! s:digdict
-            return
-        endif
+        " unlet s:digdict, so next time :UnicodeName is called, the
+        " digraph will be found
+        unlet! s:digdict
+        echo printf('Digraph %s == %s U+%04X %s', chars, nr2char(value), value,
+            \ <sid>GetUnicodeName(value))
     else
         let names = []
         " test for a perl-style short charname
@@ -647,6 +642,14 @@ fu! unicode#MkDigraphNew(arg) abort "{{{2
         for name in names
             let regex = '^' . name
             let unichars = unicode#FindUnicodeBy(regex)
+            if len(unichars) > 1
+                " prefer the character with exactly that name, e.g.
+                " HEBREW LETTER SHIN over HEBREW LETTER SHIN WITH SHIN DOT
+                let exact = filter(copy(unichars), 'v:val.name =~? regex."$"')
+                if len(exact) == 1
+                    let unichars = exact
+                endif
+            endif
             if len(unichars) == 1
                 let u = unichars[0]
                 exe printf(":dig %s %d", chars, u['dec'])
