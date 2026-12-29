@@ -76,8 +76,8 @@ which unicode.vim is located. So if you have installed unicode.vim into
 The cache and data directory can also specified using the variables
 `g:Unicode_data_directory` and `g:Unicode_cache_directory` like so: >
 
-    let g:Unicode_data_directory = /home/user/data/
-    let g:Unicode_cache_directory = /tmp/
+    let g:Unicode_data_directory = '/home/user/data/'
+    let g:Unicode_cache_directory = '/tmp/'
 <
 If the cache or data directory does not exist, it is created on the first use
 (together with any necessary intermediate directories).
@@ -211,7 +211,7 @@ Outputs a list of unicode characters whose decimal value equals <nr> (use U+
 or 0x prefix to search using hexadecimal values) or whose name matches the
 given name (can be a regular expression). (Matching is done with the case
 being ignored.) If possible, digraphs chars are displayed in (), separated by
-commas and html entities are displayed as well. Note, depending on your
+spaces and html entities are displayed as well. Note, depending on your
 search term, this might be a little bit slow.
 
 If you use the bang "!" attribute, it will prompt you for one or more numbers
