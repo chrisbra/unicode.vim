@@ -978,10 +978,10 @@ fu! <sid>GetDigraphDict() abort "{{{2
         let s:digdict={}
         let dlist=[]
         let dlist=map(split(substitute(digraphs, "\n", ' ', 'g'),
-            \ '..\s<\?.\{1,2\}>\?\s\+\d\{1,5\}\zs'),
+            \ '..\s<\?.\{1,2\}>\?\s\+\d\+\zs'),
             \ 'substitute(v:val, "^\\s\\+", "", "")')
         " special case: digraph 57344: starts with 2 spaces
-        let idx=match(dlist, '57344$')
+        let idx=match(dlist, '\%(^\|\D\)57344$')
         if idx > -1
             let dlist[idx]='   '.dlist[idx]
         endif
