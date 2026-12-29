@@ -74,16 +74,20 @@ fu! unicode#Search(match) abort "{{{2
         unlet! s:color_pattern
         let input=trim(input('Please choose: '))
         if empty(input)
-            return
-        elseif input !~? '^\d\+' || input > len(uni)
+            return ''
+        elseif input !~# '^\d\+$' || input < 1 || input > len(uni)
             echo "\ninvalid number selected, aborting..."
             return ''
         else
             return uni[input-1].dec
         endif
-    else
-        return uni[0].dec
     endif
+    unlet! s:color_pattern
+    if empty(uni)
+        call <sid>WarningMsg(printf('No character found matching "%s"', a:match))
+        return ''
+    endif
+    return uni[0].dec
 endfu
 fu! unicode#Digraph(char) abort "{{{2
     let c=split(a:char, '\zs')
