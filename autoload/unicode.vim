@@ -1191,8 +1191,26 @@ fu! <sid>GetUnicodeName(dec) abort "{{{2
     elseif a:dec >= 0x10FFFE && a:dec <= 0x10FFFF
         return "<No Character>"
     else
-        return "Character not found"
+        return <sid>GetRangeName(a:dec)
     endif
+endfu
+fu! <sid>GetRangeName(dec) abort "{{{2
+    " UnicodeData.txt only contains the first and last character of large ranges:
+    " 2B740;<CJK Ideograph Extension D, First>;Lo;0;L;;;;;N;;;;;
+    " 2B81D;<CJK Ideograph Extension D, Last>;Lo;0;L;;;;;N;;;;;
+    if !exists("s:ranges")
+        let s:ranges = {}
+        for [value, name] in items(filter(copy(s:UniDict), 'v:val =~# "^<.*, \\%(First\\|Last\\)>$"'))
+            let [range, pos] = matchlist(name, '^<\(.*\), \(First\|Last\)>$')[1:2]
+            let s:ranges[range] = extend(get(s:ranges, range, {}), {pos : value + 0})
+        endfor
+    endif
+    for [name, range] in items(s:ranges)
+        if a:dec >= get(range, 'First', 0x110000) && a:dec <= get(range, 'Last', -1)
+            return name
+        endif
+    endfor
+    return "Character not found"
 endfu
 fu! <sid>AirlineStatusline() abort "{{{2
     if exists(":AirlineRefresh")
