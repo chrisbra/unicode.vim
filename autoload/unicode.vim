@@ -149,28 +149,32 @@ fu! unicode#Download(force, ...) abort "{{{2
                 call delete(s:data_cache_file)
             endif
             if filereadable(s:table_cache_file)
-                call delete(s:data_cache_file)
+                call delete(s:table_cache_file)
             endif
         endif
         if exists(":Nread") || executable('curl')
             if !<sid>MkDir(s:data_directory)
                 return 0
             endif
-            sp +enew
-            " Use the default download method. You can specify a different
-            " one, using :let g:netrw_http_cmd="wget"
-            exe ":lcd " . s:data_directory
+            let failed = 0
             if exists(':Nread')
+                sp +enew
+                " Use the default download method. You can specify a different
+                " one, using :let g:netrw_http_cmd="wget"
+                exe ":lcd " . fnameescape(s:data_directory)
                 exe "0Nread " . s:unicode_URL
                 $d _
-                exe ":noa :keepalt :sil w! " . s:data_file
+                exe ":noa :keepalt :sil w! " . fnameescape(s:data_file)
+                bw!
             else
                 " best guess :/
-                exe "!curl -LO " . s:unicode_URL
+                exe "!curl -fL -o " . shellescape(s:data_file, 1) . " " .
+                    \ shellescape(s:unicode_URL, 1)
+                let failed = v:shell_error
             endif
             " Try to verfiy the downloaded file
             " 1) Check size
-            if getfsize(s:data_file)==0
+            if failed || getfsize(s:data_file) <= 0
                 call s:WarningMsg("Error fetching File from ". s:unicode_URL)
                 return 0
             endif
@@ -187,7 +191,8 @@ fu! unicode#Download(force, ...) abort "{{{2
             finally
                 let s:use_cache = cache_var
             endtry
-            bw
+            " Forget about the old data
+            unlet! s:UniDict s:ranges s:fuzzy_source
         else
             call s:WarningMsg("NetRw not loaded; cannot download file")
             call s:WarningMsg("Please download " . s:unicode_URL)
