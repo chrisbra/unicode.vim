@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Vim ${{ matrix.version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        version: [stable]
+        include:
+          # oldest version tested
+          - { os: ubuntu-latest, version: v8.1.2269 }
+          - { os: ubuntu-latest, version: nightly }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rhysd/action-setup-vim@v1
+        id: vim
+        with:
+          version: ${{ matrix.version }}
+      - name: Run tests
+        shell: bash
+        env:
+          VIM_EXE: ${{ steps.vim.outputs.executable }}
+        run: |
+          "$VIM_EXE" --version | head -n 3
+          "$VIM_EXE" -Nu NONE -i NONE -es -S test/run.vim
+
+  # Same tests, but using the complete and current data from unicode.org
+  full-data:
+    name: Current UnicodeData.txt
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: rhysd/action-setup-vim@v1
+        id: vim
+      - name: Download UnicodeData.txt
+        run: curl -fsSL --retry 3 -o "$RUNNER_TEMP/UnicodeData.txt" https://www.unicode.org/Public/UNIDATA/UnicodeData.txt
+      - name: Run tests
+        env:
+          VIM_EXE: ${{ steps.vim.outputs.executable }}
+        run: UNICODE_TEST_DATA="$RUNNER_TEMP/UnicodeData.txt" "$VIM_EXE" -Nu NONE -i NONE -es -S test/run.vim

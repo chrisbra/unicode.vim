@@ -1,4 +1,4 @@
-# Unicode plugin [![Say Thanks!](https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg)](https://saythanks.io/to/cb%40256bit.org)
+# Unicode plugin [![Say Thanks!](https://img.shields.io/badge/Say%20Thanks-!-1EAEDB.svg)](https://saythanks.io/to/cb%40256bit.org) [![Tests](https://github.com/chrisbra/unicode.vim/actions/workflows/test.yml/badge.svg)](https://github.com/chrisbra/unicode.vim/actions/workflows/test.yml)
 > A Vim plugin for handling Unicode and digraphs characters
 
 This plugin aims to make the handling of Unicode and digraphs chars in Vim easier. It serves 3 purposes:
