@@ -832,7 +832,7 @@ fu! <sid>FindUnicodeByInternal(match) abort "{{{2
     " Returns a list of Unicode Characters matching a:match
     " Match is assumed nonempty.
     " If match matches '\d\+', returns the codepoint with that decimal value.
-    " If match matches 'U+\x\', returns the codepoint with that hex value.
+    " If match matches 'U+\x\+' or '0x\x\+', returns the codepoint with that hex value.
     " Otherwise, case-insensitively searches for match in the codepoint name.
     if len(a:match) == 0
         echoerr "Argument is empty or unspecified"
@@ -844,12 +844,12 @@ fu! <sid>FindUnicodeByInternal(match) abort "{{{2
         let s:UniDict = <sid>UnicodeDict()
     endif
     " If the input is not a literal codepoint
-    if match(a:match, '^\(\d\+\|U+\x\+\)$') == -1
+    if a:match !~? '^\(\d\+\|U+\x\+\|0x\x\+\)$'
         " try to match digest name from unicode name
         let name = a:match
         let unidict = filter(copy(s:UniDict), 'v:val =~? name')
     else
-        if a:match[0:1] == 'U+'
+        if a:match =~? '^\(U+\|0x\)'
             let digit = str2nr(a:match[2:], 16)
         else
             let digit = str2nr(a:match, 10)
