@@ -298,28 +298,29 @@ fu! unicode#CompleteHTMLEntity() abort "{{{2
 endfu
 fu! unicode#CompleteDigraph() abort "{{{2
     " Completion function for digraphs
-    let prevchar  = getline('.')[col('.')-2]
-    let prevchar1 = getline('.')[col('.')-3]
-    if prevchar is? "'"
-        let prevchar = "''"
-    endif
-    if prevchar1 is? "'"
-        let prevchar1 = "''"
-    endif
+    let before    = strpart(getline('.'), 0, col('.')-1)
+    let prevchar  = matchstr(before, '.$')
+    let prevchar1 = matchstr(before, '.\ze.$')
     let dlist=values(<sid>GetDigraphDict())
     if !exists("s:UniDict")
         let s:UniDict=<sid>UnicodeDict()
     endif
     if prevchar !~ '\s' && !empty(prevchar)
-        let filter1 = printf("match(v:val, '\\C%s%s')>-1",  prevchar1, prevchar)
-        let filter2 = printf('match(v:val, ''\\C%s\|%s'')>-1', prevchar1, prevchar)
-        let dlist1  = filter(copy(dlist), filter1)
+        " Each item starts with the 2 digraph chars. Match them literally, many
+        " digraphs contain chars that are special in a regular expression.
+        let dlist1 = []
+        if prevchar1 !~ '\s' && !empty(prevchar1)
+            let pat    = '\C\V\^' . escape(prevchar1.prevchar, '\')
+            let dlist1 = filter(copy(dlist), 'match(v:val, pat) > -1')
+        endif
         if empty(dlist1)
-            let dlist = filter(dlist, filter2)
-            let col=col('.')-1
+            " no such digraph, look for digraphs containing the previous char
+            let pat   = '\C\V\^\.\?' . escape(prevchar, '\')
+            let dlist = filter(dlist, 'match(v:val, pat) > -1')
+            let col   = col('.') - len(prevchar)
         else
             let dlist = dlist1
-            let col=col('.') - (empty(prevchar1) ? 1 : 2)
+            let col   = col('.') - len(prevchar1.prevchar)
         endif
         unlet dlist1
     else
