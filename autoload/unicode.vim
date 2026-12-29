@@ -767,16 +767,21 @@ endfu
 fu! <sid>DigraphsInternal(match) abort "{{{2
     " Returns a list of digraphs matching a:match
     let outlist = []
-    let digit = a:match + 0
+    " codepoint to search for or -1
+    let digit = -1
     let match = a:match
     let name = ''
     let unidict = {}
     let cnt = 0
     let did_verbose = 0
-    if len(a:match) == 1
+    if type(a:match) == type(0)
+        let digit = a:match
+    elseif a:match =~? '^\%(0x\x\+\|\d\d\+\)$'
+        let digit = str2nr(a:match, a:match =~? '^0x' ? 16 : 10)
+    elseif len(a:match) == 1
         " special case for single character: treat regex as very nomagic
         let match = '\V\C'.escape(a:match, '\')
-    elseif (len(a:match) > 1 && digit == 0)
+    elseif len(a:match) > 1
         " try to match digest name from unicode name
         if !exists("s:UniDict")
             let s:UniDict = <sid>UnicodeDict()
@@ -794,11 +799,12 @@ fu! <sid>DigraphsInternal(match) abort "{{{2
             call <sid>Print("Processing item %*d", len(printf("%s", len(res))), cnt)
             let did_verbose=1
         endif
-        " display digraphs that match value
+        " display digraphs that match value or whose unicode name matches
         " could be a list of 1 or 2 matchings chars,
         " e.g.
         " {'8364': ['=e € 8364','Eu € 8364']}
-        if match(dig, match) == -1  && digit == 0 && empty(unidict)
+        if digit == -1 && match(dig, match) == -1 &&
+            \ !has_key(unidict, matchstr(dig[0], '\d\+$'))
             continue
         endif
         " digraph: xy Z \d\+
@@ -807,8 +813,7 @@ fu! <sid>DigraphsInternal(match) abort "{{{2
             \ '\(..\)\s\(\%(\s\s\)\|.\{,4\}\)\s\+\(\d\+\)$')
         " if digit matches, we only want to display digraphs matching the
         " decimal values
-        if (digit > 0 && (item[3]+0) != digit) ||
-            \ (!empty(name) && !empty(unidict) && !has_key(unidict, item[3]))
+        if digit > -1 && (item[3]+0) != digit
             continue
         endif
 
@@ -825,6 +830,7 @@ fu! <sid>DigraphsInternal(match) abort "{{{2
         let dict.dec   = item[3]
         let dict.hex   = printf("0x%02X", item[3])
         let dict.name  = <sid>GetUnicodeName(item[3])
+        let dict.html  = <sid>GetHtmlEntity(item[3], 1)
         call add(outlist, dict)
     endfor
     if did_verbose
