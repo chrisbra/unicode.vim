@@ -15,6 +15,28 @@ This is the Changelog for the [unicode.vim] plugin
 - Cache the [:UnicodeTable] in a separate cache file. Makes loading
   the table a lot faster.
 - Have the unicode completion also search by HTML entity.
+- Add a test suite and run it using GitHub Actions
+- [:UnicodeSearch] and [unicode#FindUnicodeBy()] accept the documented "0x"
+  prefix
+- [:Digraphs] and unicode#FindDigraphBy(): match a single digit and patterns
+  starting with a digit as-is, a pattern matches the digraph as well as the
+  Unicode name. The result contains the documented "html" key
+- [unicode#Search()]: do not fail if nothing matches, reject invalid numbers
+- [:DigraphNew]: make new digraphs created by codepoint known to the plugin,
+  prefer an exact match of the name, instead of failing because of ambiguity
+- Correctly parse digraphs for codepoints above 99999
+- [digraph-completion]: correctly handle characters that are special in a
+  regular expression (e.g. "a*" for α)
+- Completion ignores the text after the cursor and does not fail for invalid
+  regular expressions
+- [:UnicodeName]: no trailing space when storing a single item in a register,
+  fix completion of the arguments
+- [:UnicodeTable]: re-use an existing window, ignore an outdated cache file
+- :UnicodeCache re-creates an existing cache file, as documented
+- [:UnicodeDownload]: remove the cached table, use the new data immediately
+  and detect a failed download when using curl
+- Fuzzy search works without cache files
+- Use the ranges from UnicodeData.txt to name e.g. newer CJK Ideographs
 
 ## [0.21] - 2017-09-27
 
