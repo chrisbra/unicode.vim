@@ -61,6 +61,9 @@ Here is a short overview of the functionality provided by the plugin:
 
 [easydigraph](https://github.com/Rykka/easydigraph.vim) Only supports easier digraph generation.
 
+### Development
+Run the tests with `make test`, see [test/README.md](test/README.md).
+
 ### License & Copyright
 
 © 2009-2020 by Christian Brabandt. The Vim License applies. See `:h license`

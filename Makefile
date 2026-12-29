@@ -9,7 +9,7 @@ NERD     = $(wildcard autoload/unicode/nerd*.vim)
 PLUGIN   = $(shell basename "$$PWD")
 VERSION  = $(shell sed -n '/Version:/{s/^.*\(\S\.\S\+\)$$/\1/;p}' $(SCRIPT))
 
-.PHONY: $(PLUGIN).vmb
+.PHONY: $(PLUGIN).vmb test
 
 all: uninstall dummy vimball install rm_dummy
 
@@ -21,6 +21,9 @@ dummy:
 
 rm_dummy:
 	rm autoload/unicode/UnicodeData.vim
+
+test:
+	vim -Nu NONE -i NONE -es -S test/run.vim
 
 clean:
 	rm -f *.vba *.vmb */*.orig *.~* .VimballRecord
