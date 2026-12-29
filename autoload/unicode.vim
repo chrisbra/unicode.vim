@@ -202,13 +202,11 @@ fu! unicode#MkCache() abort "{{{2
     if !s:use_cache
         return
     endif
-    " Create the cache for existing Unicode Data file
-    if !filereadable(s:data_cache_file)
-        call <sid>UnicodeDict()
-    else
-        call <sid>WarningMsg("Cache already exists")
-        return
+    " (Re-)Create the cache for existing Unicode Data file
+    if filereadable(s:data_cache_file)
+        call delete(s:data_cache_file)
     endif
+    call <sid>UnicodeDict()
     if !filereadable(s:data_cache_file) ||
         \ getftime(s:data_cache_file) < getftime(s:data_file) ||
         \ getfsize(s:data_cache_file) < 100 " Unicode Cache Dict should be a lot larger
@@ -939,7 +937,7 @@ fu! <sid>UnicodeDict() abort "{{{2
             \ filereadable(s:data_cache_file) &&
             \ getftime(s:data_cache_file) >= getftime(s:data_file) &&
             \ getfsize(s:data_cache_file) > 100 " Unicode Cache Dict should be a lot larger
-            exe "source" s:data_cache_file
+            exe "source" fnameescape(s:data_cache_file)
             let dict=g:unicode#unicode#data
             unlet! g:unicode#unicode#data
         else
