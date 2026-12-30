@@ -44,7 +44,8 @@ function! s:RunAll() abort
   for file in files
     let $UNICODE_TEST_FILE = file
     call delete(result)
-    let cmd = [v:progpath, '-Nu', 'NONE', '-i', 'NONE', '-es', '-S', g:test_dir . '/run.vim']
+    " --not-a-term: without it input() is skipped by Vim versions with GUI support
+    let cmd = [v:progpath, '--not-a-term', '-Nu', 'NONE', '-i', 'NONE', '-es', '-S', g:test_dir . '/run.vim']
     let out = system(join(map(cmd, 'shellescape(v:val)')))
     let lines = filereadable(result) ? readfile(result) : []
     call add(output, fnamemodify(file, ':t'))
