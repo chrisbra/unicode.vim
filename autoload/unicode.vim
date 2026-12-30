@@ -711,7 +711,9 @@ fu! <sid>AddCompleteEntries(dict) abort "{{{2
         let extra.dict=a:dict
         let list=sort(keys(a:dict), '<sid>CompareListByMatch', extra)
     else
-        let list=sort(keys(a:dict), '<sid>CompareListByDec')
+        " Use the builtin numeric sort. For all unicode characters, a compare
+        " function can take longer than the time limit below.
+        let list=sort(map(keys(a:dict), 'v:val+0'), 'n')
     endif
     for value in list
         if value == 0

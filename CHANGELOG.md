@@ -35,6 +35,8 @@ This is the Changelog for the [unicode.vim] plugin
 - :UnicodeCache re-creates an existing cache file, as documented
 - [:UnicodeDownload]: remove the cached table, use the new data immediately
   and detect a failed download when using curl
+- Faster completion if many characters match, slow machines only offered a few
+  of them
 - Fuzzy search works without cache files
 - Use the ranges from UnicodeData.txt to name e.g. newer CJK Ideographs
 
